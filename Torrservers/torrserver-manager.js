@@ -259,27 +259,30 @@
                 }
 
                 refreshSettingsFields();
-                notify('Активний TorrServer: ' + server.name + (slot === 'one' ? ' (основне посилання)' : ' (додаткове посилання)'));
+                notify('Активний TorrServer: ' + server.name + (server.version ? ' · v.' + server.version : '') + (slot === 'one' ? ' (основне посилання)' : ' (додаткове посилання)'));
             }
         });
     }
 
-    function showServers(servers, statuses) {
+    function cachedCountry(server) {
+        var host = serverHost(server.url);
+        var cache = Lampa.Storage.get(COUNTRY_CACHE_KEY, {}) || {};
+        var cached = cache[host];
+        if (cached && cached.time && Date.now() - cached.time < COUNTRY_CACHE_TTL) {
+            return cached.label || '';
+        }
+        return '';
+    }
+
+    function showServers(servers) {
         var currentUrl = activeUrl(activeSlot());
-        var onlineCount = statuses.filter(function (status) { return status && status.online; }).length;
 
         var items = servers.map(function (server, index) {
-            var status = statuses[index] || { online: false };
             var marker = server.url === currentUrl ? ' ⭐' : '';
-            var state = status.online ? '🟢 ' + status.ms + ' мс' : '🔴 offline';
             var country = server.country ? server.country + ' · ' : '';
-            var version = status.version ? 'v.' + status.version + ' · ' : '';
             return {
-                title: country + displayAddress(server.url) + ' · ' + version + state + marker,
+                title: country + displayAddress(server.url) + marker,
                 value: index,
-                online: !!status.online,
-                ms: typeof status.ms === 'number' ? status.ms : Number.MAX_SAFE_INTEGER,
-                originalIndex: index,
                 onDraw: function (item) {
                     item.find('.selectbox-item__title').css({
                         'font-size': '0.95em',
@@ -291,49 +294,42 @@
             };
         });
 
-        // Спочатку доступні сервери з найменшим часом відповіді;
-        // недоступні сервери переміщуємо в кінець списку.
-        items.sort(function (a, b) {
-            if (a.online !== b.online) return a.online ? -1 : 1;
-            if (a.online && a.ms !== b.ms) return a.ms - b.ms;
-            return a.originalIndex - b.originalIndex;
-        });
-
         if (!items.length) {
             notify('Список серверів порожній. Додай сервери у torrserver-servers.json на GitHub.');
             return;
         }
 
         Lampa.Select.show({
-            title: 'Список серверів · онлайн: ' + onlineCount + '/' + servers.length,
+            title: 'Список серверів · перевірка після вибору',
             items: items,
             onSelect: function (item) {
                 var server = servers[item.value];
-                if (!statuses[item.value] || !statuses[item.value].online) {
-                    notify('Сервер недоступний: ' + ((statuses[item.value] && statuses[item.value].error) || 'невідома помилка'));
-                    return;
-                }
-                showSlotChoice(server);
+                notify('Перевірка сервера ' + displayAddress(server.url) + '…');
+
+                checkServer(server, function (status) {
+                    if (!status.online) {
+                        notify('Сервер недоступний: ' + (status.error || 'невідома помилка'));
+                        return;
+                    }
+
+                    checkVersion(server, function (version) {
+                        server.version = version || '';
+                        showSlotChoice(server);
+                    });
+                });
             }
         });
     }
 
     function openManager() {
-        notify('Завантаження списку та перевірка серверів…');
+        notify('Завантаження списку серверів…');
         loadConfig(function (servers) {
-            var statuses = null;
-            var countriesReady = false;
-            function renderWhenReady() {
-                if (statuses && countriesReady) showServers(servers, statuses);
-            }
-            checkAll(servers, function (result) {
-                statuses = result;
-                renderWhenReady();
+            // Під час відкриття списку не виконуємо мережевих перевірок.
+            // Використовуємо лише вже збережені дані про країни.
+            servers.forEach(function (server) {
+                server.country = cachedCountry(server);
             });
-            lookupCountries(servers, function () {
-                countriesReady = true;
-                renderWhenReady();
-            });
+            showServers(servers);
         }, function (error) {
             notify(error);
         });

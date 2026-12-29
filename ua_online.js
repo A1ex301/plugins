@@ -1,6 +1,6 @@
 /*
  * UA Online — окремий каталог українських онлайн-джерел для Lampa
- * Версія 0.3.0
+ * Версія 0.4.0
  *
  * Не використовує код Z01, Lampac або власний сервер.
  * Відкриває офіційні сторінки сайтів. Пряме відтворення не заявляється,
@@ -150,44 +150,6 @@
         Lampa.Activity.push({ url: '', title: MENU_TITLE, component: COMPONENT, page: 1 });
     }
 
-    function addMenuItem() {
-        var list = $('.menu .menu__list').eq(0);
-        if (!list.length || list.find('.ua-online-menu').length) return !!list.length;
-
-        var item = $('<li class="menu__item selector ua-online-menu">' +
-            '<div class="menu__ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<path d="M4 5.5h16v10H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>' +
-            '<path d="M8 19h8M12 15.5V19M7 9h4M7 12h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' +
-            '</svg></div><div class="menu__text">' + MENU_TITLE + '</div></li>');
-
-        item.on('hover:enter', openCatalog);
-        list.append(item);
-        return true;
-    }
-
-    function registerManifest() {
-        if (!Lampa.Manifest) {
-            console.warn('[UA Online] Lampa.Manifest is unavailable');
-            return;
-        }
-
-        Lampa.Manifest.plugins = {
-            type: 'video',
-            onContextMenu: function (card) {
-                return { title: 'Переглянути через UA Online' };
-            },
-            onContextLauch: function (card) {
-                Lampa.Activity.push({
-                    url: '',
-                    title: 'UA Online — ' + (card.title || card.name || 'Перегляд'),
-                    component: COMPONENT,
-                    page: 1,
-                    movie: card
-                });
-            }
-        };
-    }
-
     function init() {
         if (!window.Lampa || !Lampa.Component || !Lampa.Activity) return;
 
@@ -197,17 +159,7 @@
             Lampa.Component.add(COMPONENT, Catalog);
         }
 
-        // Меню може з'явитися трохи пізніше за appready — повторюємо перевірку,
-        // але завершуємо її одразу після успішного додавання пункту.
-        if (!addMenuItem()) {
-            var attempts = 0;
-            var menuTimer = setInterval(function () {
-                attempts++;
-                if (addMenuItem() || attempts >= 40) clearInterval(menuTimer);
-            }, 250);
-        }
-
-        console.log('[UA Online] initialized 0.3.0');
+        console.log('[UA Online] initialized 0.4.0');
     }
 
     function boot() {

@@ -1,6 +1,6 @@
 /*
  * UA Online — окремий каталог українських онлайн-джерел для Lampa
- * Версія 0.2.0
+ * Версія 0.3.0
  *
  * Не використовує код Z01, Lampac або власний сервер.
  * Відкриває офіційні сторінки сайтів. Пряме відтворення не заявляється,
@@ -165,10 +165,34 @@
         return true;
     }
 
+    function registerManifest() {
+        if (!Lampa.Manifest) {
+            console.warn('[UA Online] Lampa.Manifest is unavailable');
+            return;
+        }
+
+        Lampa.Manifest.plugins = {
+            type: 'video',
+            onContextMenu: function (card) {
+                return { title: 'Переглянути через UA Online' };
+            },
+            onContextLauch: function (card) {
+                Lampa.Activity.push({
+                    url: '',
+                    title: 'UA Online — ' + (card.title || card.name || 'Перегляд'),
+                    component: COMPONENT,
+                    page: 1,
+                    movie: card
+                });
+            }
+        };
+    }
+
     function init() {
         if (!window.Lampa || !Lampa.Component || !Lampa.Activity) return;
 
         addStyle();
+        registerManifest();
         if (!Lampa.Component.get || !Lampa.Component.get(COMPONENT)) {
             Lampa.Component.add(COMPONENT, Catalog);
         }
@@ -183,7 +207,7 @@
             }, 250);
         }
 
-        console.log('[UA Online] initialized 0.2.0');
+        console.log('[UA Online] initialized 0.3.0');
     }
 
     function boot() {

@@ -232,6 +232,12 @@
             .text(labels[selected] || labels.one);
     }
 
+    function returnToSettings() {
+        if (Lampa.Controller && Lampa.Controller.toggle) {
+            Lampa.Controller.toggle('settings_component');
+        }
+    }
+
     function showSlotChoice(server) {
         Lampa.Select.show({
             title: 'Куди встановити сервер «' + server.name + '»?',
@@ -259,8 +265,10 @@
                 }
 
                 refreshSettingsFields();
+                returnToSettings();
                 notify('Активний TorrServer: ' + server.name + (slot === 'one' ? ' (основне посилання)' : ' (додаткове посилання)'));
-            }
+            },
+            onBack: returnToSettings
         });
     }
 
@@ -310,11 +318,13 @@
             onSelect: function (item) {
                 var server = servers[item.value];
                 if (!statuses[item.value] || !statuses[item.value].online) {
+                    returnToSettings();
                     notify('Сервер недоступний: ' + ((statuses[item.value] && statuses[item.value].error) || 'невідома помилка'));
                     return;
                 }
                 showSlotChoice(server);
-            }
+            },
+            onBack: returnToSettings
         });
     }
 

@@ -1,6 +1,6 @@
 /*
  * UA Online — окремий каталог українських онлайн-джерел для Lampa
- * Версія 0.4.0
+ * Версія 0.5.0
  *
  * Не використовує код Z01, Lampac або власний сервер.
  * Відкриває офіційні сторінки сайтів. Пряме відтворення не заявляється,
@@ -154,12 +154,11 @@
         if (!window.Lampa || !Lampa.Component || !Lampa.Activity) return;
 
         addStyle();
-        registerManifest();
         if (!Lampa.Component.get || !Lampa.Component.get(COMPONENT)) {
             Lampa.Component.add(COMPONENT, Catalog);
         }
 
-        console.log('[UA Online] initialized 0.4.0');
+        console.log('[UA Online] initialized 0.5.0');
     }
 
     function boot() {
